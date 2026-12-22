@@ -1,85 +1,287 @@
-DOCTYPE html>
 
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Build Your Empire</title>
-
 <style>
-
 *{box-sizing:border-box}
-
 body{margin:0;background:#101b24;color:#f2f0e8;font-family:Arial,sans-serif}
-
 button,select{font:inherit}
-
 header{padding:18px;background:#172832;display:flex;justify-content:space-between;align-items:center;gap:10px}
-
 h1{font-size:22px;margin:0;color:#e9d39a}
-
 button,select{background:#304b4b;color:white;border:1px solid #61766a;border-radius:9px;padding:11px;cursor:pointer}
-
 button:active{transform:scale(.97)}
-
 .panel{background:#1b3037;border:1px solid #385057;border-radius:12px;padding:14px;margin:12px}
-
 .stats{display:flex;gap:8px;flex-wrap:wrap}
-
 .stat{background:#243e43;padding:10px;border-radius:9px;flex:1;min-width:100px}
-
 .stat small{display:block;color:#b4c6b8;margin-bottom:5px}
-
 .stat strong{font-size:18px}
-
 #map{position:relative;margin:12px;height:390px;overflow:hidden;border-radius:15px;background:#8da99a;border:3px solid #536b5c}
-
 .land{position:absolute;background:#b6b18c;border:2px solid #787e68;box-shadow:inset 0 0 20px #77765b66;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#283c32;font-weight:bold;text-align:center;transition:.3s}
-
 .land:hover{filter:brightness(1.12)}
-
 .country1{left:7%;top:15%;width:35%;height:35%;border-radius:45% 30% 55% 35%;transform:rotate(-12deg)}
-
 .country2{left:46%;top:10%;width:43%;height:39%;border-radius:30% 60% 35% 50%;transform:rotate(8deg)}
-
 .country3{left:22%;top:57%;width:32%;height:30%;border-radius:40% 60% 45% 55%}
-
 .country4{left:65%;top:58%;width:27%;height:25%;border-radius:55% 40% 60% 30%}
-
 .river{position:absolute;left:40%;top:20%;height:65%;width:5px;background:#6c9db2;border-radius:50%;transform:rotate(25deg)}
-
 .city{position:absolute;width:9px;height:9px;background:#574c37;border:2px solid #f0dba7;border-radius:50%}
-
 #zoomLabel{position:absolute;bottom:10px;left:10px;background:#172832dd;padding:8px;border-radius:7px}
-
 #map.people-view .land{transform:scale(1.12)}
-
 .person{padding:10px;margin:6px 0;background:#263e43;border-radius:8px}
-
 .person small{display:block;color:#b6c6bd;margin-top:4px}
-
 .actions{display:flex;flex-wrap:wrap;gap:8px}
-
 .hidden{display:none}
-
 h2{font-size:18px;margin-top:0;color:#e9d39a}
-
 #help{font-size:20px;border-radius:50%;width:42px;height:42px}
-
 footer{text-align:center;color:#9aafa5;padding:20px;font-size:12px}
-
 </style>
-
 </head>
-
 <body>
 
 <header>
-
 <h1>🏛️ BUILD YOUR EMPIRE</h1>
+<button id="help" onclick="showHelp()">?</button>
+</header>
 
-<button id="help" onclick="showHelp()">?</butt
+<section id="start" class="panel">
+<h2>Start a new civilisation</h2>
+<p>Choose your starting country or let history surprise you.</p>
+<select id="countryChoice">
+<option>Australia</option>
+<option>Egypt</option>
+<option>China</option>
+<option>Greece</option>
+<option>India</option>
+<option>Brazil</option>
+<option>Rome</option>
+<option>Japan</option>
+<option>Random</option>
+</select>
+<button onclick="startGame()">Choose Country</button>
+<button onclick="randomCountry()">Random Country 🎲</button>
+</section>
+
+<main id="game" class="hidden">
+<div class="panel">
+<div class="stats">
+<div class="stat"><small>Country</small><strong id="countryName">-</strong></div>
+<div class="stat"><small>Population</small><strong id="population">1,000</strong></div>
+<div class="stat"><small>Era</small><strong id="era">Stone Age</strong></div>
+<div class="stat"><small>Year</small><strong id="year">-</strong></div>
+</div>
+</div>
+
+<div id="map">
+<div class="land country1" onclick="inspect('Northern Lands')">Northern Lands</div>
+<div class="land country2" onclick="inspect('Eastern Lands')">Eastern Lands</div>
+<div class="land country3" onclick="inspect('Southern Lands')">Southern Lands</div>
+<div class="land country4" onclick="inspect('Western Lands')">Western Lands</div>
+<div class="river"></div>
+<div class="city" style="left:25%;top:32%"></div>
+<div class="city" style="left:60%;top:28%"></div>
+<div class="city" style="left:40%;top:70%"></div>
+<div id="zoomLabel">Zoom level 1 · World view</div>
+</div>
+
+<div class="panel">
+<h2>Map controls</h2>
+<div class="actions">
+<button onclick="zoom(1)">Zoom 1</button>
+<button onclick="zoom(2)">Zoom 2</button>
+<button onclick="zoom(3)">Zoom 3</button>
+</div>
+<p id="zoomInfo">Explore the world.</p>
+</div>
+
+<div class="panel" id="inspection">
+<h2>Country information</h2>
+<p>Tap a country on the map to investigate it.</p>
+</div>
+
+<div class="panel">
+<h2>Your civilisation</h2>
+<p id="description">Your people are beginning their journey.</p>
+<div class="actions">
+<button onclick="passTime()">Advance 10 years</button>
+<button onclick="buildMine()">Establish a mine</button>
+<button onclick="buildSchool()">Build a school</button>
+<button onclick="showPeople()">Meet your people</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>Resources and discoveries</h2>
+<p id="resources">Food: 500 · Wood: 100 · Stone: 50</p>
+<p id="discovery">Your underground resources remain unknown.</p>
+</div>
+
+<div class="panel">
+<h2>Your citizens</h2>
+<p id="peopleIntro">Every citizen has their own life, opinions and routines.</p>
+<div id="peopleList"></div>
+</div>
+</main>
+
+<footer>BUILD YOUR EMPIRE · Every choice changes history.</footer>
+
+<script>
+const countries=["Australia","Egypt","China","Greece","India","Brazil","Rome","Japan"];
+let country="";
+let population=1000;
+let year=-10000;
+let zoomLevel=1;
+let mine=false;
+let school=false;
+let oilFound=false;
+let knowledge=0;
+let food=500,wood=100,stone=50;
+
+const names=["Ari","Mira","Taro","Nala","Eli","Sana","Kiro","Lena","Omar","Ravi","Tia","Noah"];
+const personalities=["Curious","Brave","Careful","Creative","Adventurous","Patient"];
+const opinions=["Wants to explore new lands.","Thinks the village needs more food.","Wants to build better shelters.","Believes everyone should share resources.","Wants to discover new things.","Prefers staying close to family."];
+
+let citizens=[];
+
+function makePeople(){
+citizens=names.map((name,i)=>({
+name,
+personality:personalities[i%personalities.length],
+opinion:opinions[i%opinions.length],
+route:"Hunting route "+(i+1),
+job:i%3===0?"Hunter":i%3===1?"Gatherer":"Builder"
+}));
+}
+
+function startGame(){
+country=document.getElementById("countryChoice").value;
+if(country==="Random") country=countries[Math.floor(Math.random()*countries.length)];
+begin();
+}
+
+function randomCountry(){
+country=countries[Math.floor(Math.random()*countries.length)];
+begin();
+}
+
+function begin(){
+population=1000;
+year=-10000;
+zoomLevel=1;
+mine=false;
+school=false;
+oilFound=false;
+knowledge=0;
+food=500;wood=100;stone=50;
+makePeople();
+document.getElementById("start").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+update();
+}
+
+function update(){
+document.getElementById("countryName").textContent=country;
+document.getElementById("population").textContent=population.toLocaleString();
+document.getElementById("year").textContent=year+" BCE";
+document.getElementById("era").textContent=
+year < -3300?"Stone Age":year < -1200?"Bronze Age":year < 500?"Iron Age":"Later Era";
+document.getElementById("resources").textContent=
+"Food: "+food+" · Wood: "+wood+" · Stone: "+stone+
+(oilFound?" · Oil: Discovered":"");
+document.getElementById("zoomLabel").textContent="Zoom level "+zoomLevel;
+showZoomInfo();
+}
+
+function zoom(level){
+if(level===3 && zoomLevel!==3 && !confirm("Level 3 is only available inside your own empire. Enter your empire?"))return;
+zoomLevel=level;
+if(level===3){
+document.getElementById("zoomInfo").textContent=
+"Inside your empire: explore settlements, people and buildings.";
+document.getElementById("map").classList.add("people-view");
+}else{
+document.getElementById("map").classList.remove("people-view");
+showZoomInfo();
+}
+document.getElementById("zoomLabel").textContent="Zoom level "+level;
+}
+
+function showZoomInfo(){
+document.getElementById("zoomInfo").textContent=
+zoomLevel===1?"World view: explore different countries.":
+"Regional view: see rivers, buildings and settlements. Tap countries for information.";
+}
+
+function inspect(place){
+let extra=knowledge>=2?
+"<p>Resources: Food, wood and stone. Further discoveries are possible.</p>":
+"<p>Population: Information is available.</p>";
+document.getElementById("inspection").innerHTML=
+"<h2>"+place+"</h2><p>Explore this region and learn about its people.</p>"+
+"<p>Population: "+(knowledge>=1?"Information unlocked":"Unknown")+"</p>"+
+extra;
+}
+
+function passTime(){
+year+=10;
+let growth=Math.floor(population*.025);
+population+=growth;
+food=Math.max(0,food-20);
+wood+=10;
+if(year>=-1200 && !school){
+document.getElementById("description").textContent=
+"The Iron Age has arrived. New knowledge and education are becoming possible.";
+}
+if(year>=-3300)knowledge=Math.max(knowledge,1);
+if(year>=-1200)knowledge=Math.max(knowledge,2);
+update();
+}
+
+function buildMine(){
+if(mine){alert("You already have a mine.");return;}
+if(stone<20){alert("You need more stone.");return;}
+mine=true;
+stone-=20;
+if(Math.random()<0.25){
+oilFound=true;
+document.getElementById("discovery").textContent=
+"An incredible discovery! Your miners have stumbled upon oil underground!";
+}else{
+document.getElementById("discovery").textContent=
+"Your miners have opened a mine. There may be more hidden underground.";
+}
+update();
+}
+
+function buildSchool(){
+if(year < -1200){
+alert("Schools aren't available yet. Your people learn through experience and passing knowledge down through generations.");
+return;
+}
+if(school){alert("You already have a school.");return;}
+school=true;
+knowledge+=1;
+document.getElementById("discovery").textContent=
+"Your first school has opened. Knowledge can now spread faster!";
+update();
+}
+
+function showPeople(){
+let list=document.getElementById("peopleList");
+list.innerHTML="";
+citizens.forEach(p=>{
+list.innerHTML+=
+'<div class="person"><strong>'+p.name+'</strong> · '+p.job+
+'<small>Personality: '+p.personality+'</small>'+
+'<small>Opinion: '+p.opinion+'</small>'+
+'<small>Usual route: '+p.route+'</small></div>';
+});
+}
+
+function showHelp(){
+alert("BUILD YOUR EMPIRE HELP\n\n1. Choose a country or get a random one.\n2. Start with 1,000 people.\n3. Zoom up to level 2 anywhere.\n4. Level 3 is for your own empire.\n5. Tap countries to investigate them.\n6. Build, explore and discover resources.\n7. Citizens have their own opinions and routines.\n8. Schools become available in the Iron Age.");
+}
+</script>
+</body>
+</html>
